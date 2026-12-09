@@ -39,7 +39,7 @@
     "enabled": true,
     "label": "Website by",
     "name": "Daily Grind Media",
-    "url": "https://dailygrindmediapro.com"
+    "url": "https://dailygrindmediapro.com/?utm_source=meridian-performance&utm_medium=referral&utm_campaign=website-credit"
   },
   "_credit_note": "DGM footer credit. enabled:false removes it from the HTML at build time."
 }
