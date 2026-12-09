@@ -1,0 +1,35 @@
+{
+  "status": "published",
+  "featured": false,
+  "title": "Body Recomposition: How to Lose Fat and Build Muscle at the Same Time",
+  "deck": "You don't always have to choose between cutting and bulking. Here's who can recomp, what the research says, and the four levers that make it work.",
+  "category": "training",
+  "excerpt": "Yes, you can lose fat and build muscle at the same time. Body recomposition comes down to four levers: progressive strength training, a moderate calorie deficit, enough protein and enough sleep.",
+  "date": "2026-12-08",
+  "updated": "",
+  "order": 2,
+  "author": "chance-dyck",
+  "topics": ["training", "nutrition", "body-composition", "fat-loss", "muscle", "protein"],
+  "keywords": ["body recomposition", "lose fat and build muscle at the same time", "how to lose fat and gain muscle", "body recomp", "protein for body recomposition", "personal trainer Del Mar"],
+  "seo": {
+    "title": "Body Recomposition: Lose Fat & Build Muscle at Once",
+    "description": "Can you lose fat and build muscle at the same time? A Del Mar personal trainer explains body recomposition: who it works for, protein, training and timelines.",
+    "og_image": ""
+  },
+  "faq": [
+    {"q": "Can you lose fat and build muscle at the same time?", "a": "Yes. Research shows body recomposition is possible for beginners, people returning to training, people carrying more body fat and even experienced lifters. It takes progressive strength training, a moderate calorie deficit, enough protein and enough sleep."},
+    {"q": "How much protein do I need for body recomposition?", "a": "The International Society of Sports Nutrition recommends 1.4 to 2.0 grams of protein per kilogram of body weight per day for most people who exercise, and 2.3 to 3.1 g/kg for resistance-trained people in a calorie deficit. That's roughly 0.65 to 0.9 grams per pound for most people."},
+    {"q": "How long does body recomposition take?", "a": "Most people can measure meaningful changes in 8 to 12 weeks of consistent training and eating. Because you're losing fat and adding muscle at the same time, the scale often moves slowly, so track body measurements, photos, strength and body composition as well."},
+    {"q": "Should I bulk or cut instead of recomping?", "a": "If you're new to strength training, returning after a break or carrying more body fat, recomposition is usually the most efficient starting point. Lean, experienced lifters often make faster progress with a dedicated muscle-building or fat-loss phase."},
+    {"q": "Why isn't the scale moving during body recomposition?", "a": "When fat loss and muscle gain happen at the same time, they can partly cancel each other out on the scale. Your waist measurement, how your clothes fit and your strength numbers are better signs of progress."}
+  ],
+  "sources": [
+    {"title": "Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time?", "publisher": "Barakat et al., Strength and Conditioning Journal, 2020", "url": "https://lida.sport-iat.de/ta/Record/4066252?lng=en"},
+    {"title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss", "publisher": "Longland et al., American Journal of Clinical Nutrition, 2016", "url": "https://pubmed.ncbi.nlm.nih.gov/26817506/"},
+    {"title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength", "publisher": "Morton et al., British Journal of Sports Medicine, 2018", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/"},
+    {"title": "International Society of Sports Nutrition Position Stand: protein and exercise", "publisher": "Jäger et al., JISSN, 2017", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153"},
+    {"title": "Insufficient sleep undermines dietary efforts to reduce adiposity", "publisher": "Nedeltcheva et al., Annals of Internal Medicine, 2010", "url": "https://pubmed.ncbi.nlm.nih.gov/20921542/"},
+    {"title": "Adult Activity: An Overview", "publisher": "Centers for Disease Control and Prevention", "url": "https://cdc.gov/physical-activity-basics/guidelines/adults.html"}
+  ],
+  "disclaimer": "This article is general education, not medical or dietary advice. If you have a health condition, talk to your doctor before changing your training or nutrition."
+}

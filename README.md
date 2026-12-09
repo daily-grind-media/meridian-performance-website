@@ -73,6 +73,10 @@ The location is set once in `content/site.json` → `business.location_label` (`
 | `hero` | `src` (1600×900 webp), `thumb` (900×600 webp), `alt`, optional `caption`. Store files in `assets/img/blog/<slug>/`. |
 | `featured` | `true` puts it in the large featured slot (otherwise the newest article is featured) |
 | `seo.title`, `seo.description`, `seo.og_image` | Unique search and share text. Title falls back to the headline, description to the excerpt, and og_image to the hero image. |
+| `keywords` | Optional search phrases the article targets (structured-data keywords) |
+| `faq` | Optional list of `{"q": "...", "a": "..."}`. Rendered as an FAQ section at the end of the article and as FAQPage structured data |
+| `sources` | Optional list of `{"title", "publisher", "url"}`. Rendered as a numbered Sources list |
+| `disclaimer` | Optional note shown under the sources |
 
 3. Write `body.html` with these elements:
    - `<p>`; `<p class="lede">` for the opening paragraph
@@ -86,7 +90,7 @@ The location is set once in `content/site.json` → `business.location_label` (`
    - `{{U:about}}`, `{{U:contact}}`, `{{U:blog}}`
    - `{{U:home}}#coaching`, `{{U:home}}#method`, `{{U:home}}#results`
    - `{{U:article:<other-slug>}}`
-4. Run `python3 build.py`. The build automatically adds the index listing, category filter, reading time, related articles, the "Ready to put it into practice?" section (with links to Coaching, Method and About), canonical/OG tags, BlogPosting + Breadcrumb structured data, and the sitemap entry. It warns if a published article is missing a required field.
+4. Run `python3 build.py`. The build automatically adds a table of contents (3+ sections), the author box (from `authors.json` → `bio`), the index listing, category filter, reading time, related articles, the "Ready to put it into practice?" section (with links to Coaching, Method and About), canonical/OG tags, BlogPosting + Breadcrumb structured data, and the sitemap entry. It warns if a published article is missing a required field.
 
 Delete the `content/blog/demo-*` folders and `assets/img/blog/demo/` once real articles exist. They are never included in production regardless.
 
@@ -120,17 +124,21 @@ Generated once `base_url` is set, using only facts in `content/`:
 
 No street address, phone, hours, coordinates, ratings, prices or credentials are included. Add them to `content/site.json` and `business_node()` in `build.py` only once they are confirmed.
 
+## llms.txt
+
+The production build writes `dist/llms.txt`: a plain-text map of the business, pages and published articles for AI search tools. It updates itself from `content/`.
+
+## Footer credit
+
+"Website by Daily Grind Media" sits in the footer legal row (DGM standard component). It is configured in `content/site.json` → `credit`. `"enabled": false` removes it from the HTML entirely.
+
 ## 404 page
 
 `dist/404.html` uses root-absolute links so it works at any URL depth. Netlify, Vercel, Cloudflare Pages and GitHub Pages serve it automatically. On Apache, add `ErrorDocument 404 /404.html`.
 
-## Before launch
+## Deploying
 
-- [ ] Set `base_url`
-- [ ] Add the social URLs
-- [ ] Paste the GoHighLevel form and calendar embeds into `src/contact.html` (marked with comments)
-- [ ] Add the Privacy/Terms content and set `"index": true` for them in `content/pages.json`
-- [ ] Run `python3 build.py` and upload `dist/`
+The site is live on Vercel from GitHub (`daily-grind-media/meridian-performance-website`, branch `main`). Run `python3 build.py`, commit `dist/` with your changes and push; Vercel deploys `dist/` automatically. Don't upload older zips through the GitHub website: that overwrites the live site with old content.
 
 ## Structure
 

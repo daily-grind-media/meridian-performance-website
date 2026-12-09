@@ -201,11 +201,22 @@ def page_jsonld(key, title, desc):
                  person_node(BIZ["founder"]), business_node()]
     elif kind == "contact":
         graph = [{"@type": "ContactPage", "@id": abs_url(key), "url": abs_url(key), "name": title,
-                  "description": desc, "isPartOf": {"@id": site_id()}, "about": {"@id": biz_id()}}]
+                  "description": desc, "isPartOf": {"@id": site_id()}, "about": {"@id": biz_id()},
+                  "mainEntity": {"@id": biz_id()}}, business_node()]
     elif kind == "blog":
         graph = [{"@type": "Blog", "@id": abs_url(key), "url": abs_url(key), "name": "Meridian Insights",
                   "description": desc, "publisher": {"@id": biz_id()}, "isPartOf": {"@id": site_id()}}]
+    if key not in ("home", "404") and PAGES.get(key, {}).get("index", True):
+        graph.append(breadcrumbs([("Home", abs_url("home")), (CRUMB.get(key, title.split(" | ")[0]), abs_url(key))]))
     return ld({"@context": "https://schema.org", "@graph": graph}) if graph else ""
+
+
+CRUMB = {"about": "About", "contact": "Contact", "blog": "Blog", "privacy": "Privacy Policy", "terms": "Terms of Service"}
+
+
+def breadcrumbs(items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(items, 1)]}
 
 # ---------------------------------------------------------------- partials
 def head(out_path, key, title, desc, *, og_image=None, og_type="website", index=True, extra=""):
@@ -307,6 +318,16 @@ def header(out_path, active, is_home=False):
 </div>'''
 
 
+def dgm_credit():
+    """'Website by Daily Grind Media' (DGM standard component). Disabled = not in the HTML at all."""
+    c = SITE.get("credit") or {}
+    if not c.get("enabled"):
+        return ""
+    label, name, link = c.get("label", "Website by"), c.get("name", "Daily Grind Media"), c.get("url", "https://dailygrindmediapro.com")
+    return (f'\n      <!-- DGM-CREDIT:START -->\n      <p class="dgm-credit">{esc(label)} <a href="{esc(link)}" target="_blank" rel="nofollow noopener">'
+            f'{esc(name)}<span class="sr-only"> (opens in a new tab)</span></a></p>\n      <!-- DGM-CREDIT:END -->')
+
+
 def footer(out_path, is_home=False):
     P = prefix(out_path)
     u = lambda k: url(k, out_path)
@@ -346,11 +367,13 @@ def footer(out_path, is_home=False):
     </div>
     <div class="footer__ghost" aria-hidden="true">Meridian</div>
     <div class="footer__bottom">
-      <span>© {datetime.date.today().year} Meridian Performance</span>
-      <nav aria-label="Legal">
-        <a href="{u("privacy")}">Privacy Policy</a>
-        <a href="{u("terms")}">Terms of Service</a>
-      </nav>
+      <div class="footer__legal">
+        <span>© {datetime.date.today().year} Meridian Performance</span>
+        <nav aria-label="Legal">
+          <a href="{u("privacy")}">Privacy Policy</a>
+          <a href="{u("terms")}">Terms of Service</a>
+        </nav>
+      </div>{dgm_credit()}
     </div>
   </div>
 </footer>
@@ -608,13 +631,64 @@ def article_jsonld(a, title, desc):
         au = AUTHORS[a["author"]]
         post["author"] = {"@type": "Person", "@id": person_id(a["author"]), "name": au["name"], "url": abs_url(au.get("about_page", "about"))}
     if a.get("topics"):
-        post["keywords"] = ", ".join(a["topics"])
+        post["keywords"] = ", ".join(a.get("keywords") or a["topics"])
     post = {k: v for k, v in post.items() if v}
-    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": abs_url("home")},
-        {"@type": "ListItem", "position": 2, "name": "Blog", "item": abs_url("blog")},
-        {"@type": "ListItem", "position": 3, "name": a["title"], "item": abs_url(key)}]}
-    return ld({"@context": "https://schema.org", "@graph": [post, crumbs]})
+    crumbs = breadcrumbs([("Home", abs_url("home")), ("Blog", abs_url("blog")), (a["title"], abs_url(key))])
+    graph = [post, crumbs]
+    if a.get("faq"):
+        graph.append({"@type": "FAQPage", "@id": abs_url(key) + "#faq", "mainEntity": [
+            {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in a["faq"]]})
+    return ld({"@context": "https://schema.org", "@graph": graph})
+
+
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", html.unescape(s)).lower()).strip("-")
+
+
+def add_toc(body):
+    """Give every <h2> an id and build a 'In this article' list (only for articles with 3+ sections)."""
+    heads = []
+    def tag(m):
+        attrs, inner = m.group(1), m.group(2)
+        hid = re.search(r'id="([^"]+)"', attrs)
+        hid = hid.group(1) if hid else slugify(inner)
+        heads.append((hid, re.sub(r"<[^>]+>", "", inner)))
+        rest = re.sub(r' id="[^"]+"', "", attrs)
+        return f'<h2 id="{hid}"{rest}>{inner}</h2>'
+    body = re.sub(r"<h2([^>]*)>(.*?)</h2>", tag, body, flags=re.S)
+    if len(heads) < 3:
+        return body, ""
+    items = "".join(f'<li><a href="#{h}">{t}</a></li>' for h, t in heads)
+    return body, f'<nav class="toc" aria-labelledby="toc-title"><p class="toc__title" id="toc-title">In this article</p><ol>{items}</ol></nav>\n'
+
+
+def faq_html(a):
+    if not a.get("faq"):
+        return ""
+    items = "".join(f'<details class="faq__item"><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>' for f in a["faq"])
+    return f'\n<section class="faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>{items}</section>'
+
+
+def sources_html(a):
+    src = a.get("sources") or []
+    if not src:
+        return ""
+    lis = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["title"])}<span class="sr-only"> (opens in a new tab)</span></a>'
+                  + (f' <span class="sources__pub">{esc(s["publisher"])}</span>' if s.get("publisher") else "") + "</li>" for s in src)
+    note = f'<p class="sources__note">{esc(a["disclaimer"])}</p>' if a.get("disclaimer") else ""
+    return f'\n<aside class="sources" aria-labelledby="sources-title"><h2 class="sources__title" id="sources-title">Sources</h2><ol>{lis}</ol>{note}</aside>'
+
+
+def author_box(a, out_path):
+    au = AUTHORS.get(a.get("author"))
+    if not au or a["is_demo"] or not au.get("bio"):
+        return ""
+    P = prefix(out_path)
+    return f'''\n<aside class="author-box" aria-label="About the author">
+  <img src="{P}assets/img/chance-coaching-600.webp" width="600" height="800" alt="{esc(au["name"])}" loading="lazy" decoding="async">
+  <div><p class="author-box__label">About the author</p><p class="author-box__name"><a href="{url(au.get("about_page", "about"), out_path)}" rel="author">{esc(au["name"])}</a></p>
+  <p>{esc(au["bio"])}</p></div>
+</aside>'''
 
 
 def related_for(a, arts, n=3):
@@ -635,7 +709,8 @@ def build_article(a, arts):
     author = AUTHORS.get(a.get("author"), {"name": "", "role": ""})
     hero = a.get("hero") or {}
     cap = hero.get("caption")
-    body = render_markers(a["body"], out_path, key)
+    body, toc_html = add_toc(render_markers(a["body"], out_path, key))
+    body = toc_html + body + faq_html(a) + sources_html(a) + author_box(a, out_path)
     hero_html = ""
     if hero.get("src"):
         hero_html = (f'''<figure class="article-hero">
@@ -735,6 +810,25 @@ def write_sitemap_and_robots(arts):
         (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n")
         robots += f"\nSitemap: {BASE}/sitemap.xml\n"
     (OUT / "robots.txt").write_text(robots)
+    if BASE:
+        write_llms(arts)
+
+
+def write_llms(arts):
+    """llms.txt: a plain-text map of the site for AI search tools (DGM standard)."""
+    s = SITE
+    lines = [f"# {s['name']}", "", f"> {BIZ['description']}", "",
+             f"Founder and coach: {AUTHORS[BIZ['founder']]['name']}. Location: {LOCATION}. Online coaching is available wherever clients train.",
+             "Services: " + "; ".join(BIZ.get("services", [])) + ".", "", "## Pages", ""]
+    for k, cfg in PAGES.items():
+        if cfg.get("index", True) and k != "404":
+            lines.append(f"- [{cfg['title'].split(' | ')[0]}]({abs_url(k)}): {cfg['description']}")
+    lines += ["", "## Articles", ""]
+    lines += [f"- [{x['title']}]({abs_url('article:' + x['slug'])}): {(x.get('seo') or {}).get('description') or x.get('excerpt', '')}" for x in arts if not x["is_demo"]]
+    lines += ["", "## Contact", "", f"- Get started: {abs_url('contact')}"]
+    lines += [f"- {label}: {u}" for _, label, _, u in social_urls() if u]
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n")
+    print("built llms.txt")
 
 # ---------------------------------------------------------------- output
 def write(out_path, text):

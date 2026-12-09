@@ -20,6 +20,7 @@
   /* Primary */
   --red: #E10606;          /* Meridian Red */
   --red-hover: #F01A1A;
+  --red-text: #FF2A2A;     /* Meridian Red lifted for small text on dark (WCAG AA 4.5:1) */
   --red-deep: #7A0F0F;     /* Accent Red */
   --blue: #0A3D91;         /* Performance Blue */
   --blue-accent: #1A56B8;  /* Accent Blue */
@@ -583,6 +584,12 @@ details.full .full__text { display: grid; gap: 14px; padding-top: 12px; color: v
 .footer__ghost { margin-top: clamp(56px, 7vw, 110px); font-family: var(--f-display); font-size: clamp(3.5rem, 13.5vw, 15rem); line-height: .8; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(217,217,217,.1); white-space: nowrap; user-select: none; text-align: center; }
 .footer__bottom { margin-top: clamp(28px, 3vw, 44px); padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; font-family: var(--f-tech); font-weight: 600; font-size: .8125rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .footer__bottom nav { display: flex; gap: 24px; flex-wrap: wrap; }
+.footer__legal { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+/* DGM standard footer credit: understated at rest, brightens with a red underline on hover/focus */
+.dgm-credit { margin: 0; color: var(--muted); }
+.dgm-credit a { color: var(--titanium); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: color .2s, text-decoration-color .2s; }
+.footer__bottom .dgm-credit a:hover, .dgm-credit a:focus-visible { color: #fff; text-decoration-color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .dgm-credit a { transition: none; } }
 .footer__bottom a:hover { color: #fff; }
 @media (max-width: 960px) { .footer__top { grid-template-columns: 1fr 1fr; } .footer__brand { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .footer__top { grid-template-columns: 1fr; } }
@@ -754,7 +761,7 @@ a.social__link:hover, a.social__link:focus-visible { color: #fff; border-color: 
 .contact-social__label { font-family: var(--f-tech); font-weight: 600; font-size: .8125rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
 /* Footer column labels are now h2 (semantic), styled as before */
-.footer__h { font-family: var(--f-tech); font-weight: 700; font-size: .8125rem; letter-spacing: .22em; color: var(--red); text-transform: uppercase; margin-bottom: 18px; line-height: 1.6; }
+.footer__h { font-family: var(--f-tech); font-weight: 700; font-size: .8125rem; letter-spacing: .22em; color: var(--red-text); text-transform: uppercase; margin-bottom: 18px; line-height: 1.6; }
 .contact-info h2 { font-family: var(--f-tech); font-weight: 700; font-size: .8125rem; letter-spacing: .2em; color: var(--red); text-transform: uppercase; }
 
 /* 404 */

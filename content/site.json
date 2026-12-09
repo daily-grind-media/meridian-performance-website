@@ -34,5 +34,12 @@
     "instagram",
     "linkedin"
   ],
-  "_social_note": "Paste each full profile URL (https://...) into social.facebook / social.instagram / social.linkedin. They are used by the footer icons, the Contact page icons and the structured data (sameAs). To add YouTube later: fill social.youtube and add \"youtube\" to social_order."
+  "_social_note": "Paste each full profile URL (https://...) into social.facebook / social.instagram / social.linkedin. They are used by the footer icons, the Contact page icons and the structured data (sameAs). To add YouTube later: fill social.youtube and add \"youtube\" to social_order.",
+  "credit": {
+    "enabled": true,
+    "label": "Website by",
+    "name": "Daily Grind Media",
+    "url": "https://dailygrindmediapro.com"
+  },
+  "_credit_note": "DGM footer credit. enabled:false removes it from the HTML at build time."
 }

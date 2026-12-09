@@ -3,7 +3,12 @@
     "name": "Chance Dyck",
     "role": "Founder, Meridian Performance",
     "about_page": "about",
-    "social": { "facebook": "", "instagram": "", "linkedin": "" },
-    "_note": "Optional personal profile URLs for Chance. Only non-empty values are output (structured data sameAs)."
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "linkedin": ""
+    },
+    "_note": "Optional personal profile URLs for Chance. Only non-empty values are output (structured data sameAs).",
+    "bio": "Chance Dyck is the founder of Meridian Performance. He coaches clients in person in Del Mar, CA, and online, bringing training, nutrition and accountability together into one coaching system built around each person."
   }
 }
